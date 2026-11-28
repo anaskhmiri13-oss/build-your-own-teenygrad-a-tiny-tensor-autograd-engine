@@ -23,8 +23,14 @@ def prod(shape):
                 l=l*i
     return l
 
-# Step 2 - argsort (not yet solved)
-# TODO: implement
+# Step 2 - argsort
+def argsort(values):
+    pairs = list(enumerate(values))
+    sorted_pairs = sorted(pairs, key=lambda pair: pair[1])
+    l=[]
+    for i in sorted_pairs: 
+        l.append(i[0])
+    return l
 
 # Step 3 - make_op_enums (not yet solved)
 # TODO: implement
