@@ -228,8 +228,18 @@ class Exp(Function):
     def backward(self, grad_output):
         return lazybuffer_binary_e(grad_output, BinaryOps.MUL, self.ret)
 
-# Step 20 - Sqrt (not yet solved)
-# TODO: implement
+# Step 20 - Sqrt
+class Sqrt(Function):
+    def forward(self, x):
+       self.ret=x.e(UnaryOps.SQRT)
+       return self.ret
+
+    def backward(self, grad_output):
+        zeros = LazyBuffer.const(1, self.ret.shape)
+        mask = lazybuffer_binary_e(zeros, BinaryOps.DIV, self.ret)
+        demi=LazyBuffer.const(1/2, self.ret.shape)
+        mask1=lazybuffer_binary_e(demi, BinaryOps.MUL, mask)
+        return lazybuffer_binary_e(mask1, BinaryOps.MUL, grad_output)
 
 # Step 21 - Sigmoid (not yet solved)
 # TODO: implement
