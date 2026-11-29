@@ -143,8 +143,11 @@ def expand(self, new_shape):
     x=np.broadcast_to(x, new_shape)
     return LazyBuffer(x)
 
-# Step 12 - lazybuffer_permute (not yet solved)
-# TODO: implement
+# Step 12 - lazybuffer_permute
+def permute(self, order):
+    x=self._np
+    x=np.transpose(x,order)
+    return LazyBuffer(x)
 
 # Step 13 - Function (not yet solved)
 # TODO: implement
