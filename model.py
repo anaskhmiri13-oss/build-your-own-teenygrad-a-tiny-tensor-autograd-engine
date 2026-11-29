@@ -149,8 +149,18 @@ def permute(self, order):
     x=np.transpose(x,order)
     return LazyBuffer(x)
 
-# Step 13 - Function (not yet solved)
-# TODO: implement
+# Step 13 - Function
+class Function:
+    def __init__(self, *tensors):
+        self.requires_grad=False
+        self.needs_input_grad=[t.requires_grad for t in tensors]
+        for i in self.needs_input_grad : 
+            if i== True : 
+                self.requires_grad= True 
+                self.parents=tensors
+                break 
+            elif i==None : 
+                self.requires_grad= None
 
 # Step 14 - function_forward_backward_stubs (not yet solved)
 # TODO: implement
