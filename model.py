@@ -84,8 +84,23 @@ def rand(shape, seed=None):
     arr= LazyBuffer(rng.random(shape, dtype=np.float32))
     return arr
 
-# Step 7 - lazybuffer_unary_e (not yet solved)
-# TODO: implement
+# Step 7 - lazybuffer_unary_e
+def e(self, op):
+    x=self._np
+    if op==UnaryOps.NEG:
+        result=-1*x
+    elif op==UnaryOps.RELU:
+        result=np.maximum(x,0)
+    elif op==UnaryOps.EXP:
+        result=np.exp(x)
+    elif op==UnaryOps.SQRT:
+        result=np.sqrt(x)
+    elif op==UnaryOps.SIGMOID:
+        result=1/(1+np.exp(-x))
+    elif op == UnaryOps.LOG:
+        result = np.log(x)
+    return LazyBuffer(result)
+LazyBuffer.e = e
 
 # Step 8 - lazybuffer_binary_e (not yet solved)
 # TODO: implement
