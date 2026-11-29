@@ -241,8 +241,17 @@ class Sqrt(Function):
         mask1=lazybuffer_binary_e(demi, BinaryOps.MUL, mask)
         return lazybuffer_binary_e(mask1, BinaryOps.MUL, grad_output)
 
-# Step 21 - Sigmoid (not yet solved)
-# TODO: implement
+# Step 21 - Sigmoid
+class Sigmoid(Function):
+    def forward(self, x):
+        self.ret=x.e(UnaryOps.SIGMOID)
+        return self.ret
+
+    def backward(self, grad_output):
+        zeros = LazyBuffer.const(1, self.ret.shape)
+        mask=lazybuffer_binary_e(zeros,BinaryOps.SUB, self.ret)
+        mask1=lazybuffer_binary_e(self.ret,BinaryOps.MUL, mask)
+        return lazybuffer_binary_e(mask1, BinaryOps.MUL, grad_output)
 
 # Step 22 - Add (not yet solved)
 # TODO: implement
