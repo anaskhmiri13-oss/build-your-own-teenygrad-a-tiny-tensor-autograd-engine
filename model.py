@@ -120,8 +120,16 @@ def lazybuffer_binary_e(self, op, other):
         result=np.maximum(x,y)
     return LazyBuffer(result)
 
-# Step 9 - lazybuffer_r (not yet solved)
-# TODO: implement
+# Step 9 - lazybuffer_r
+def r(self, op, axis):
+    x = self._np
+    if op == ReduceOps.SUM:
+        result = np.sum(x, axis=axis, keepdims=True)
+    elif op == ReduceOps.MAX:
+        result = np.max(x,axis=axis , keepdims=True)
+    return LazyBuffer(result)
+
+LazyBuffer.r = r
 
 # Step 10 - lazybuffer_reshape (not yet solved)
 # TODO: implement
