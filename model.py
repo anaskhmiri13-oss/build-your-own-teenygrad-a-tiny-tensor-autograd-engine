@@ -193,13 +193,22 @@ for _obj in list(globals().values()):
 # Step 16 - Neg
 class Neg(Function):
     def forward(self, x):
-        return LazyBuffer(-x._np)
+        return x.e(UnaryOps.NEG)
 
     def backward(self, grad_output):
-        return LazyBuffer(-grad_output._np)
+        return grad_output.e(UnaryOps.NEG)
 
-# Step 17 - Relu (not yet solved)
-# TODO: implement
+# Step 17 - Relu
+UnaryOps, BinaryOps, ReduceOps, MovementOps = make_op_enums()
+class Relu(Function):
+    def forward(self, x):
+        self.ret = x.e(UnaryOps.RELU)         
+        return self.ret
+
+    def backward(self, grad_output):
+        zeros = LazyBuffer.const(0, self.ret.shape)
+        mask = lazybuffer_binary_e(zeros, BinaryOps.CMPLT, self.ret)
+        return lazybuffer_binary_e(mask, BinaryOps.MUL, grad_output)
 
 # Step 18 - Log (not yet solved)
 # TODO: implement
