@@ -102,8 +102,23 @@ def e(self, op):
     return LazyBuffer(result)
 LazyBuffer.e = e
 
-# Step 8 - lazybuffer_binary_e (not yet solved)
-# TODO: implement
+# Step 8 - lazybuffer_binary_e
+def lazybuffer_binary_e(self, op, other):
+    x=self._np
+    y=other._np
+    if op==BinaryOps.ADD:
+        result=x+y
+    elif op==BinaryOps.SUB:
+        result=x-y
+    elif op==BinaryOps.MUL:
+        result=x*y
+    elif op==BinaryOps.DIV:
+        result=x/y
+    elif op==BinaryOps.CMPLT:
+        result = (x < y).astype(np.float32)
+    elif op==BinaryOps.MAX:
+        result=np.maximum(x,y)
+    return LazyBuffer(result)
 
 # Step 9 - lazybuffer_r (not yet solved)
 # TODO: implement
