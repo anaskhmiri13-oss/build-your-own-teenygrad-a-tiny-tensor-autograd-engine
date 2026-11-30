@@ -253,8 +253,19 @@ class Sigmoid(Function):
         mask1=lazybuffer_binary_e(self.ret,BinaryOps.MUL, mask)
         return lazybuffer_binary_e(mask1, BinaryOps.MUL, grad_output)
 
-# Step 22 - Add (not yet solved)
-# TODO: implement
+# Step 22 - Add
+class Add(Function):
+    def forward(self, x, y):
+        return lazybuffer_binary_e(x , BinaryOps.ADD, y )
+
+    def backward(self, grad_output):
+        gx = None
+        gy = None
+        if self.needs_input_grad[0]:
+            gx =grad_output
+        if self.needs_input_grad[1]:
+            gy = grad_output
+        return gx, gy
 
 # Step 23 - Sub (not yet solved)
 # TODO: implement
