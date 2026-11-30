@@ -298,8 +298,27 @@ class Mul(Function):
             gy =lazybuffer_binary_e(grad_output , BinaryOps.MUL, self.x )
         return gx, gy
 
-# Step 25 - Div (not yet solved)
-# TODO: implement
+# Step 25 - Div
+class Div(Function):
+    def forward(self, x, y):
+        self.x=x
+        self.y=y
+        return lazybuffer_binary_e(x , BinaryOps.DIV, y )
+
+    def backward(self, grad_output):
+        gx = None
+        gy = None
+        if self.needs_input_grad[0]:
+            gx =lazybuffer_binary_e(grad_output , BinaryOps.DIV, self.y )
+        if self.needs_input_grad[1]:
+            minus_one= LazyBuffer.const(-1, self.x.shape)
+            ones=LazyBuffer.const(1, self.y.shape)
+            neg_x=lazybuffer_binary_e(minus_one , BinaryOps.MUL, self.x )
+            inv_y=lazybuffer_binary_e(ones, BinaryOps.DIV, self.y )
+            inv_y2=lazybuffer_binary_e(inv_y, BinaryOps.DIV, self.y )
+            local_grad=lazybuffer_binary_e(inv_y2, BinaryOps.MUL, neg_x )
+            gy =lazybuffer_binary_e(grad_output , BinaryOps.MUL, local_grad)
+        return gx, gy
 
 # Step 26 - sum_function_forward (not yet solved)
 # TODO: implement
