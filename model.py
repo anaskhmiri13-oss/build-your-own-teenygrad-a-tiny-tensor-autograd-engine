@@ -320,8 +320,12 @@ class Div(Function):
             gy =lazybuffer_binary_e(grad_output , BinaryOps.MUL, local_grad)
         return gx, gy
 
-# Step 26 - sum_function_forward (not yet solved)
-# TODO: implement
+# Step 26 - sum_function_forward
+class Sum(Function):
+    def forward(self, x, axis):
+        self.input_shape = x.shape
+        self.axis = axis
+        return  r(x,ReduceOps.SUM,axis)
 
 # Step 27 - sum_function_backward (not yet solved)
 # TODO: implement
