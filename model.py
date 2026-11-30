@@ -267,8 +267,20 @@ class Add(Function):
             gy = grad_output
         return gx, gy
 
-# Step 23 - Sub (not yet solved)
-# TODO: implement
+# Step 23 - Sub
+class Sub(Function):
+    def forward(self, x, y):
+        return lazybuffer_binary_e(x , BinaryOps.SUB, y )
+
+    def backward(self, grad_output):
+        gx = None
+        gy = None
+        if self.needs_input_grad[0]:
+            gx =grad_output
+        if self.needs_input_grad[1]:
+            minus_one= LazyBuffer.const(-1, grad_output.shape)
+            gy = lazybuffer_binary_e(grad_output , BinaryOps.MUL, minus_one)
+        return gx, gy
 
 # Step 24 - Mul (not yet solved)
 # TODO: implement
