@@ -334,10 +334,11 @@ def backward(self, grad_output):
 # Step 28 - max_function_forward
 class Max(Function):
     def forward(self, x, axis):
-        self.x=x
+        self.x = x
         self.input_shape = x.shape
         self.axis = axis
-        return  r(x,ReduceOps.MAX,axis)
+        self.ret = r(x, ReduceOps.MAX, axis)
+        return self.ret
 
 # Step 29 - max_function_backward
 def backward(self, grad_output):
