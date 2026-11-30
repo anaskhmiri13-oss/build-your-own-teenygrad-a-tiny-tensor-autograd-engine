@@ -331,8 +331,12 @@ class Sum(Function):
 def backward(self, grad_output):
     return  expand(grad_output, self.input_shape)
 
-# Step 28 - max_function_forward (not yet solved)
-# TODO: implement
+# Step 28 - max_function_forward
+class Max(Function):
+    def forward(self, x, axis):
+        self.input_shape = x.shape
+        self.axis = axis
+        return  r(x,ReduceOps.MAX,axis)
 
 # Step 29 - max_function_backward (not yet solved)
 # TODO: implement
