@@ -334,12 +334,24 @@ def backward(self, grad_output):
 # Step 28 - max_function_forward
 class Max(Function):
     def forward(self, x, axis):
+        self.x=x
         self.input_shape = x.shape
         self.axis = axis
         return  r(x,ReduceOps.MAX,axis)
 
-# Step 29 - max_function_backward (not yet solved)
-# TODO: implement
+# Step 29 - max_function_backward
+def backward(self, grad_output):
+    ret_full = expand(self.x.shape)
+    lt = lazylazybuffer_binary_e(self.x, BinaryOps.CMPLT, ret_full)
+    ones=LazyBuffer.const(1, self.x.shape)
+    mask = lazylazybuffer_binary_e(self.x, BinaryOps.SUB, lt)
+    count =mask.r(ReduceOps.SUM, self.axis)
+    share = lazylazybuffer_binary_e(grad_output, BinaryOps.DIV, count)
+    share_full = expand(self.x.shape)
+    return lazylazybuffer_binary_e(mask, BinaryOps.MUL, share_full)
+
+
+Max.backward = backward
 
 # Step 30 - Reshape (not yet solved)
 # TODO: implement
