@@ -282,8 +282,21 @@ class Sub(Function):
             gy = lazybuffer_binary_e(grad_output , BinaryOps.MUL, minus_one)
         return gx, gy
 
-# Step 24 - Mul (not yet solved)
-# TODO: implement
+# Step 24 - Mul
+class Mul(Function):
+    def forward(self, x, y):
+        self.x=x
+        self.y=y
+        return lazybuffer_binary_e(x , BinaryOps.MUL, y )
+
+    def backward(self, grad_output):
+        gx = None
+        gy = None
+        if self.needs_input_grad[0]:
+            gx =lazybuffer_binary_e(grad_output , BinaryOps.MUL, self.y )
+        if self.needs_input_grad[1]:
+            gy =lazybuffer_binary_e(grad_output , BinaryOps.MUL, self.x )
+        return gx, gy
 
 # Step 25 - Div (not yet solved)
 # TODO: implement
