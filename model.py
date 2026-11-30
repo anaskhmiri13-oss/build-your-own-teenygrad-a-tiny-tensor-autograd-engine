@@ -341,18 +341,25 @@ class Max(Function):
         return self.ret
 
 # Step 29 - max_function_backward
-def backward(self, grad_output):
-    ret_full = expand(self.x.shape)
-    lt = lazylazybuffer_binary_e(self.x, BinaryOps.CMPLT, ret_full)
-    ones=LazyBuffer.const(1, self.x.shape)
-    mask = lazylazybuffer_binary_e(self.x, BinaryOps.SUB, lt)
-    count =mask.r(ReduceOps.SUM, self.axis)
-    share = lazylazybuffer_binary_e(grad_output, BinaryOps.DIV, count)
-    share_full = expand(self.x.shape)
-    return lazylazybuffer_binary_e(mask, BinaryOps.MUL, share_full)
+def max_backward(self, grad_output):
+    max_expanded = expand(self.ret, self.x.shape)
+    ones = LazyBuffer.const(1, self.x.shape)
 
+    lt = lazybuffer_binary_e(self.x, BinaryOps.CMPLT, max_expanded)
+    gt = lazybuffer_binary_e(max_expanded, BinaryOps.CMPLT, self.x)
 
-Max.backward = backward
+    not_lt = lazybuffer_binary_e(ones, BinaryOps.SUB, lt)
+    not_gt = lazybuffer_binary_e(ones, BinaryOps.SUB, gt)
+    mask = lazybuffer_binary_e(not_lt, BinaryOps.MUL, not_gt)
+
+    count = r(mask, ReduceOps.SUM, self.axis)
+    count_expanded = expand(count, self.x.shape)
+
+    grad_expanded = expand(grad_output, self.x.shape)
+    share = lazybuffer_binary_e(grad_expanded, BinaryOps.DIV, count_expanded)
+    return lazybuffer_binary_e(mask, BinaryOps.MUL, share)
+
+Max.backward = max_backward
 
 # Step 30 - Reshape (not yet solved)
 # TODO: implement
