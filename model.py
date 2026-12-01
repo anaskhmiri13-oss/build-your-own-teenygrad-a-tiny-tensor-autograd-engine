@@ -375,8 +375,11 @@ def expand_function_forward(ctx, x, shape):
     ctx.input_shape = x.shape
     return LazyBuffer(np.broadcast_to(x._np, shape))
 
-# Step 32 - expand_function_backward (not yet solved)
-# TODO: implement
+# Step 32 - expand_function_backward
+def expand_function_backward(ctx, grad_output):
+    axes = tuple(i for i, (a, b) in enumerate(zip(ctx.input_shape, grad_output.shape)) if a==1 or b==1 )
+    summed = np.sum(grad_output._np, axis=axes)
+    return LazyBuffer(summed.reshape(ctx.input_shape))
 
 # Step 33 - permute_function_forward_backward (not yet solved)
 # TODO: implement
