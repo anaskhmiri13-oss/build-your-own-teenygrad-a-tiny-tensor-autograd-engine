@@ -500,8 +500,37 @@ def bind_unary_tensor_methods():
         'sigmoid': lambda t:Sigmoid.apply(t)
     }
 
-# Step 41 - broadcasted (not yet solved)
-# TODO: implement
+# Step 41 - broadcasted
+class Expand(Function):
+    def forward(self, x, shape):
+        return expand_function_forward(self, x, shape)
+
+    def backward(self, grad_output):
+        return expand_function_backward(self, grad_output)
+def broadcasted(x, y):
+    n = max(len(x.shape), len(y.shape))
+    sx = (1,) * (n - len(x.shape)) + tuple(x.shape)
+    sy = (1,) * (n - len(y.shape)) + tuple(y.shape)
+
+    if sx != tuple(x.shape):
+        x = Reshape.apply(x, shape=sx)
+    if sy != tuple(y.shape):
+        y = Reshape.apply(y, shape=sy)
+
+    def pick(a, b):
+        if a == b or b == 1:
+            return a
+        if a == 1:
+            return b
+        raise ValueError(f"cannot broadcast {sx} with {sy}")
+
+    common = tuple(pick(a, b) for a, b in zip(sx, sy))
+
+    if tuple(x.shape) != common:
+        x = Expand.apply(x, shape=common)
+    if tuple(y.shape) != common:
+        y = Expand.apply(y, shape=common)
+    return x, y
 
 # Step 42 - bind_binary_tensor_methods (not yet solved)
 # TODO: implement
