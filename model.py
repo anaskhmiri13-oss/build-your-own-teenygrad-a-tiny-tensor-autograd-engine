@@ -470,8 +470,24 @@ def build_topological_order(tensor):
     visit(tensor)
     return order
 
-# Step 39 - tensor_backward (not yet solved)
-# TODO: implement
+# Step 39 - tensor_backward
+def tensor_backward(root):
+    ones= LazyBuffer.const(1,root.shape)
+    root.grad=Tensor(ones,requires_grad=False,_ctx=None)
+    for t in reversed(build_topological_order(root)): 
+        if t._ctx is None : 
+            continue 
+        grads=t._ctx.backward(t.grad.lazydata)
+        if not isinstance(grads, tuple):
+            grads = [grads]
+        for p, g in zip(t._ctx.parents, grads):
+            if g is None or not p.requires_grad:
+                continue
+            if p.grad is None:
+                p.grad = Tensor(g,requires_grad=False,_ctx=None)              
+            else:
+                tensor=lazybuffer_binary_e(p.grad.lazydata, BinaryOps.ADD, g)
+                p.grad = Tensor(tensor,requires_grad=False,_ctx=None)
 
 # Step 40 - bind_unary_tensor_methods (not yet solved)
 # TODO: implement
