@@ -532,8 +532,23 @@ def broadcasted(x, y):
         y = Expand.apply(y, shape=common)
     return x, y
 
-# Step 42 - bind_binary_tensor_methods (not yet solved)
-# TODO: implement
+# Step 42 - bind_binary_tensor_methods
+def bind_binary_tensor_methods():
+    def make(fn_cls):
+        def method(self, other):
+            x, y = broadcasted(self,other)                 
+            return fn_cls.apply(x, y)                
+        return method
+
+    Tensor.add = make(Add)
+    Tensor.sub = make(Sub)
+    Tensor.mul = make(Mul)
+    Tensor.div = make(Div)
+
+    Tensor.__add__ = Tensor.add
+    Tensor.__sub__ = Tensor.sub
+    Tensor.__mul__ = Tensor.mul
+    Tensor.__truediv__ = Tensor.div
 
 # Step 43 - bind_movement_tensor_methods (not yet solved)
 # TODO: implement
