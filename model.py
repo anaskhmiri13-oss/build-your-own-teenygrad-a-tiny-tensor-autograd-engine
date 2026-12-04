@@ -550,8 +550,32 @@ def bind_binary_tensor_methods():
     Tensor.__mul__ = Tensor.mul
     Tensor.__truediv__ = Tensor.div
 
-# Step 43 - bind_movement_tensor_methods (not yet solved)
-# TODO: implement
+# Step 43 - bind_movement_tensor_methods
+def bind_movement_tensor_methods():
+    class Expand(Function):
+        def forward(self, x, shape):
+            return expand_function_forward(self, x, shape)
+
+        def backward(self, grad_output):
+            return expand_function_backward(self, grad_output)
+    class Permute(Function):
+        def forward(self, x, order):
+            self.order = order
+            return permute(x,order)
+        def backward(self, grad_output):
+            return permute(grad_output,argsort(self.order))
+    def as_tuple(args): 
+        if len(args)== 1 and isinstance(args[0],tuple):
+            return tuple(args[0])
+        elif len(args)== 1 and isinstance(args[0],list) : 
+            return tuple(args[0])
+        else : 
+            return args 
+    return {
+        'reshape': lambda self, *args: Reshape.apply(self, shape=as_tuple(args)),
+        'expand':  lambda self, *args: Expand.apply(self, shape=as_tuple(args)),
+        'permute': lambda self, *args: Permute.apply(self, order=as_tuple(args)),
+    }
 
 # Step 44 - bind_reduce_tensor_methods (not yet solved)
 # TODO: implement
