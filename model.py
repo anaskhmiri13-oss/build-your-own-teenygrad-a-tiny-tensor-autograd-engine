@@ -577,8 +577,37 @@ def bind_movement_tensor_methods():
         'permute': lambda self, *args: Permute.apply(self, order=as_tuple(args)),
     }
 
-# Step 44 - bind_reduce_tensor_methods (not yet solved)
-# TODO: implement
+# Step 44 - bind_reduce_tensor_methods
+Sum.backward = backward
+
+def bind_reduce_tensor_methods():
+    def _normalize_axes(axis, ndim):
+        if axis is None:
+            axes = tuple(range(ndim))
+        elif isinstance(axis, int):
+            axes = (axis,)
+        else:
+            axes = tuple(axis)
+        norm = tuple(a + ndim if a < 0 else a for a in axes)
+        for a in norm:
+            if a < 0 or a >= ndim:
+                raise ValueError(f"axis {axis} out of bounds for tensor of dim {ndim}")
+        if len(set(norm)) != len(norm):
+            raise ValueError(f"duplicate axes in {axis}")
+        return norm
+
+    def _reduce(self, fn_cls, axis=None, keepdim=False):
+        ndim = len(self.shape)
+        axes = _normalize_axes(axis, ndim)
+        kept_shape = tuple(1 if i in axes else d for i, d in enumerate(self.shape))
+        reduced_shape = tuple(d for i, d in enumerate(self.shape) if i not in axes)
+        out = fn_cls.apply(self, axis=axes)
+        if not keepdim:
+            out = Reshape.apply(out, shape=reduced_shape)
+        return out
+
+    Tensor.sum = lambda self, axis=None, keepdim=False: _reduce(self, Sum, axis=axis, keepdim=keepdim)
+    Tensor.max = lambda self, axis=None, keepdim=False: _reduce(self, Max, axis=axis, keepdim=keepdim)
 
 # Step 45 - tensor_mean (not yet solved)
 # TODO: implement
