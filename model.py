@@ -608,9 +608,23 @@ def bind_reduce_tensor_methods():
 
     Tensor.sum = lambda self, axis=None, keepdim=False: _reduce(self, Sum, axis=axis, keepdim=keepdim)
     Tensor.max = lambda self, axis=None, keepdim=False: _reduce(self, Max, axis=axis, keepdim=keepdim)
+bind_reduce_tensor_methods()
 
-# Step 45 - tensor_mean (not yet solved)
-# TODO: implement
+# Step 45 - tensor_mean
+Sum.backward = backward
+def tensor_mean(x, axis=None, keepdim=False):
+    ndim = len(x.shape)
+    if axis is None:
+        axes = tuple(range(ndim))
+    elif isinstance(axis, int):
+        axes = (axis + ndim if axis < 0 else axis,)
+    else:
+        axes = tuple(a + ndim if a < 0 else a for a in axis)
+
+    nom = x.sum(axis=axis, keepdim=keepdim)
+    taille = tuple(x.shape[i] for i in axes)
+    dem = prod(taille)
+    return nom.div(tensor_from_data(dem))
 
 # Step 46 - tensor_transpose (not yet solved)
 # TODO: implement
