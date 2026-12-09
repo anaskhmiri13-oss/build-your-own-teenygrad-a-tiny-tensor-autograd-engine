@@ -549,6 +549,7 @@ def bind_binary_tensor_methods():
     Tensor.__sub__ = Tensor.sub
     Tensor.__mul__ = Tensor.mul
     Tensor.__truediv__ = Tensor.div
+bind_binary_tensor_methods()
 
 # Step 43 - bind_movement_tensor_methods
 def bind_movement_tensor_methods():
