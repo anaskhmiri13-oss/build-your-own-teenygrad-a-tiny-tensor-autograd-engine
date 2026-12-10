@@ -660,8 +660,22 @@ def tensor_softmax(x, axis=-1):
     s=exps.sum(axis=axis, keepdim=True)
     return Div.apply(exps,s)
 
-# Step 49 - tensor_log_softmax (not yet solved)
-# TODO: implement
+# Step 49 - tensor_log_softmax
+class ToFloat64(Function):
+    def forward(self, x):
+        self.in_dtype = x.dtype
+        return LazyBuffer(x._np.astype(np.float64))
+
+    def backward(self, grad_output):
+        return LazyBuffer(grad_output._np.astype(self.in_dtype))
+
+
+def tensor_log_softmax(x, axis=-1):
+    m = x.max(axis=axis, keepdim=True)
+    diff = x - m
+    s = Exp.apply(diff).sum(axis=axis, keepdim=True)
+    out = diff - Log.apply(s)
+    return ToFloat64.apply(out)
 
 # Step 50 - sparse_categorical_cross_entropy (not yet solved)
 # TODO: implement
