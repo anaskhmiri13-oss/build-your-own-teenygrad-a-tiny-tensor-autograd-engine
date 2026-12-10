@@ -638,8 +638,19 @@ def tensor_transpose(x, ax1=-2, ax2=-1):
         return x.permute(order)
     return Permute.apply(x, order=order)
 
-# Step 47 - tensor_matmul_2d (not yet solved)
-# TODO: implement
+# Step 47 - tensor_matmul_2d
+def tensor_matmul_2d(a, b):
+    m, k = a.shape
+    k2, n = b.shape
+    if k != k2:
+        raise ValueError(f"Incompatible shapes for 2D matmul: {a.shape} and {b.shape}")
+    a_3d =  Reshape.apply(a, shape=(m,k,1))
+    a_s= Expand.apply(a_3d, shape=(m,k,n))
+    b_3d =  Reshape.apply(b, shape=(1,k,n))
+    b_s=Expand.apply(b, shape=(m,k,n))
+
+    prod_3d =Mul.apply(a_s, b_s)
+    return prod_3d.sum(axis=1, keepdim=False)
 
 # Step 48 - tensor_softmax (not yet solved)
 # TODO: implement
