@@ -652,8 +652,13 @@ def tensor_matmul_2d(a, b):
     prod_3d =Mul.apply(a_s, b_s)
     return prod_3d.sum(axis=1, keepdim=False)
 
-# Step 48 - tensor_softmax (not yet solved)
-# TODO: implement
+# Step 48 - tensor_softmax
+def tensor_softmax(x, axis=-1):
+    m = x.max(axis=axis,keepdim=True)
+    diff=Sub.apply(x,m)
+    exps=Exp.apply(diff)
+    s=exps.sum(axis=axis, keepdim=True)
+    return Div.apply(exps,s)
 
 # Step 49 - tensor_log_softmax (not yet solved)
 # TODO: implement
