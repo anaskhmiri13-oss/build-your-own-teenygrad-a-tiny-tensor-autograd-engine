@@ -627,8 +627,16 @@ def tensor_mean(x, axis=None, keepdim=False):
     dem = prod(taille)
     return nom.div(tensor_from_data(dem))
 
-# Step 46 - tensor_transpose (not yet solved)
-# TODO: implement
+# Step 46 - tensor_transpose
+def tensor_transpose(x, ax1=-2, ax2=-1):
+    ax1 = ax1 + len(x.shape) if ax1 < 0 else ax1
+    ax2 = ax2+len(x.shape)if ax2<0 else ax2
+    order = list(range(len(x.shape)))
+    order[ax1],order[ax2]=order[ax2],order[ax1]
+    order=tuple(order)
+    if hasattr(x, "permute"):
+        return x.permute(order)
+    return Permute.apply(x, order=order)
 
 # Step 47 - tensor_matmul_2d (not yet solved)
 # TODO: implement
