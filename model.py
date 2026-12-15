@@ -753,8 +753,20 @@ def make_toy_digit_dataset(num_samples, seed=0):
     X=(prototypes[tirage1]+tirage2).astype(np.float32) 
     return X ,tirage1
 
-# Step 56 - accuracy (not yet solved)
-# TODO: implement
+# Step 56 - accuracy
+def accuracy(logits, labels):
+    if isinstance(logits, Tensor):
+        log = logits.numpy()
+    else:
+        log = np.asarray(logits)
+
+    if isinstance(labels, Tensor):
+        lbl = labels.numpy()
+    else:
+        lbl = np.asarray(labels)
+
+    preds = np.argmax(log, axis=1)
+    return float(np.mean(preds == lbl))
 
 # Step 57 - train_mlp (not yet solved)
 # TODO: implement
