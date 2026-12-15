@@ -741,8 +741,17 @@ def zero_grad(parameters):
     for p in parameters : 
         p.grad = None
 
-# Step 55 - make_toy_digit_dataset (not yet solved)
-# TODO: implement
+# Step 55 - make_toy_digit_dataset
+def make_toy_digit_dataset(num_samples, seed=0):
+    ligne0=[0,1,0, 1,0,1, 0,1,0]
+    ligne1=[1,1,1, 0,1,0, 1,1,1]
+    ligne2=[1,0,1, 1,1,1, 1,0,1]
+    rng = np.random.RandomState(seed) 
+    tirage1 = (rng.randint(0,3,size=num_samples)).astype(np.int64)
+    tirage2=rng.randn(num_samples,9)*0.1 
+    prototypes = np.array([ligne0, ligne1, ligne2], dtype=np.float32)
+    X=(prototypes[tirage1]+tirage2).astype(np.float32) 
+    return X ,tirage1
 
 # Step 56 - accuracy (not yet solved)
 # TODO: implement
