@@ -778,40 +778,23 @@ def accuracy(logits, labels):
 
 # Step 57 - train_mlp
 def train_mlp(X, y, hidden=16, epochs=100, learning_rate=0.1, seed=None):
-    # Convertir les données en NumPy pour récupérer les dimensions
     X_arr = X.numpy() if isinstance(X, Tensor) else np.asarray(X, dtype=np.float32)
     y_arr = y.numpy() if isinstance(y, Tensor) else np.asarray(y, dtype=np.int64)
-
-    # Déterminer les dimensions du réseau
     in_features = X_arr.shape[1]
     out_features = int(np.max(y_arr)) + 1
-
-    # Préparer le tenseur d'entrée
     X_tensor = X if isinstance(X, Tensor) else tensor_from_data(X_arr)
-
-    # Construire le modèle
     model = MLP(in_features, hidden, out_features, seed=seed)
 
     parameters = model.parameters()
     losses = []
-
-    # Entraînement
     for _ in range(epochs):
         zero_grad(parameters)
 
-        # Forward
         logits = model(X_tensor)
 
-        # Calcul de la loss
         loss = sparse_categorical_cross_entropy(logits, y_arr)
-
-        # Backward
         tensor_backward(loss)
-
-        # Mise à jour des paramètres
         sgd_step(parameters, learning_rate)
-
-        # Enregistrer la loss
         losses.append(float(loss.numpy().item()))
 
     return model, losses
