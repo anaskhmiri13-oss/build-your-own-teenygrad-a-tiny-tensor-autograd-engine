@@ -799,6 +799,16 @@ def train_mlp(X, y, hidden=16, epochs=100, learning_rate=0.1, seed=None):
 
     return model, losses
 
-# Step 58 - evaluate_mlp (not yet solved)
-# TODO: implement
+# Step 58 - evaluate_mlp
+def evaluate_mlp(model, X_test, y_test):
+    if isinstance(X_test , Tensor ) == False : 
+        x=tensor_from_data(X_test, requires_grad=False )
+    else : 
+        x=X_test
+    if isinstance(y_test, Tensor)== False : 
+        y=tensor_from_data(y_test,requires_grad=False)
+    else : 
+        y=y_test
+    logits= model(x)
+    return accuracy(logits,y)
 
