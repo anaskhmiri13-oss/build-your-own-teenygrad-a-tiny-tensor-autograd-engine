@@ -677,8 +677,21 @@ def tensor_log_softmax(x, axis=-1):
     out = diff - Log.apply(s)
     return ToFloat64.apply(out)
 
-# Step 50 - sparse_categorical_cross_entropy (not yet solved)
-# TODO: implement
+# Step 50 - sparse_categorical_cross_entropy
+def sparse_categorical_cross_entropy(logits, labels):
+    if isinstance(logits,Tensor)== False : 
+        logits=tensor_from_data(logits,requires_grad=False)
+    n,c = logits.shape 
+    log=tensor_log_softmax(logits, axis=-1)
+    one_hot= np.zeros((n,c),dtype=np.float32)
+    labels_np=np.asarray(labels,dtype=int)
+    one_hot[np.arange(n), labels_np]=1.0
+    one_hot=tensor_from_data(one_hot , requires_grad=False)
+    
+    result=Mul.apply(log,one_hot)
+    result=result.sum(axis=-1)
+    mean_log_prob = tensor_mean(result)
+    return Neg.apply(mean_log_prob)
 
 # Step 51 - Linear (not yet solved)
 # TODO: implement
