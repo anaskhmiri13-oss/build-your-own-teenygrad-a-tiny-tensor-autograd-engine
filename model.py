@@ -768,8 +768,35 @@ def accuracy(logits, labels):
     preds = np.argmax(log, axis=1)
     return float(np.mean(preds == lbl))
 
-# Step 57 - train_mlp (not yet solved)
-# TODO: implement
+# Step 57 - train_mlp
+def train_mlp(X, y, hidden=16, epochs=100, learning_rate=0.1, seed=None):
+    X_arr = X.numpy() if hasattr(X, "numpy") else np.asarray(X, dtype=np.float32)
+    y_arr = y.numpy() if hasattr(y, "numpy") else np.asarray(y, dtype=np.int64)
+
+    in_features = X_arr.shape[1]
+    out_features = int(np.max(y_arr)) + 1
+
+    X_tensor = X if hasattr(X, "lazydata") else tensor_from_data(X_arr, requires_grad=False)
+    model = MLP(in_features, hidden, out_features, seed=seed)
+
+    losses = []
+    for _ in range(epochs):
+        logits = model(X_tensor)
+        loss = sparse_categorical_cross_entropy(logits, y_arr)
+        losses.append(float(np.asarray(loss.numpy()).item()))
+
+        for p in model.parameters():
+            p.grad = None
+
+        tensor_backward(loss)
+
+        for p in model.parameters():
+            if p.grad is not None:
+                p_np = p.numpy()
+                updated = (p_np - learning_rate * p.grad.numpy()).astype(p_np.dtype)
+                p.data = LazyBuffer(updated)
+
+    return model, losses
 
 # Step 58 - evaluate_mlp (not yet solved)
 # TODO: implement
