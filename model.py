@@ -693,8 +693,23 @@ def sparse_categorical_cross_entropy(logits, labels):
     mean_log_prob = tensor_mean(result)
     return Neg.apply(mean_log_prob)
 
-# Step 51 - Linear (not yet solved)
-# TODO: implement
+# Step 51 - Linear
+class Linear:
+    def __init__(self, in_features, out_features, seed=None):
+        self.weight=tensor_randn((in_features,out_features) , requires_grad=True , seed=seed)
+        self.bias = tensor_randn((out_features,), requires_grad=True, seed=seed)
+        self.out= out_features
+
+    def __call__(self, x):
+        m=tensor_matmul_2d(x, self.weight )
+        b=Reshape.apply(self.bias, shape=(1,self.out))
+        b_1=Expand.apply(b, shape=m.shape )
+
+        result=Add.apply(m,b_1)
+        return result
+
+    def parameters(self):
+        return [self.weight , self.bias ]
 
 # Step 52 - MLP (not yet solved)
 # TODO: implement
