@@ -377,9 +377,17 @@ def expand_function_forward(ctx, x, shape):
 
 # Step 32 - expand_function_backward
 def expand_function_backward(ctx, grad_output):
-    axes = tuple(i for i, (a, b) in enumerate(zip(ctx.input_shape, grad_output.shape)) if a==1 or b==1 )
-    summed = np.sum(grad_output._np, axis=axes)
-    return LazyBuffer(summed.reshape(ctx.input_shape))
+    input_shape = ctx.input_shape
+    grad = grad_output._np
+    ndim_diff = len(grad.shape) - len(input_shape)
+    aligned_shape = (1,) * ndim_diff + tuple(input_shape)
+    axes = tuple(
+        i for i, (a, b) in enumerate(zip(aligned_shape, grad.shape))
+        if a == 1 and b != 1
+    )
+    if axes:
+        grad = np.sum(grad, axis=axes, keepdims=True)
+    return LazyBuffer(grad.reshape(input_shape))
 
 # Step 33 - permute_function_forward_backward
 def permute_function_forward_backward():
@@ -770,31 +778,41 @@ def accuracy(logits, labels):
 
 # Step 57 - train_mlp
 def train_mlp(X, y, hidden=16, epochs=100, learning_rate=0.1, seed=None):
-    X_arr = X.numpy() if hasattr(X, "numpy") else np.asarray(X, dtype=np.float32)
-    y_arr = y.numpy() if hasattr(y, "numpy") else np.asarray(y, dtype=np.int64)
+    # Convertir les données en NumPy pour récupérer les dimensions
+    X_arr = X.numpy() if isinstance(X, Tensor) else np.asarray(X, dtype=np.float32)
+    y_arr = y.numpy() if isinstance(y, Tensor) else np.asarray(y, dtype=np.int64)
 
+    # Déterminer les dimensions du réseau
     in_features = X_arr.shape[1]
     out_features = int(np.max(y_arr)) + 1
 
-    X_tensor = X if hasattr(X, "lazydata") else tensor_from_data(X_arr, requires_grad=False)
+    # Préparer le tenseur d'entrée
+    X_tensor = X if isinstance(X, Tensor) else tensor_from_data(X_arr)
+
+    # Construire le modèle
     model = MLP(in_features, hidden, out_features, seed=seed)
 
+    parameters = model.parameters()
     losses = []
+
+    # Entraînement
     for _ in range(epochs):
+        zero_grad(parameters)
+
+        # Forward
         logits = model(X_tensor)
+
+        # Calcul de la loss
         loss = sparse_categorical_cross_entropy(logits, y_arr)
-        losses.append(float(np.asarray(loss.numpy()).item()))
 
-        for p in model.parameters():
-            p.grad = None
-
+        # Backward
         tensor_backward(loss)
 
-        for p in model.parameters():
-            if p.grad is not None:
-                p_np = p.numpy()
-                updated = (p_np - learning_rate * p.grad.numpy()).astype(p_np.dtype)
-                p.data = LazyBuffer(updated)
+        # Mise à jour des paramètres
+        sgd_step(parameters, learning_rate)
+
+        # Enregistrer la loss
+        losses.append(float(loss.numpy().item()))
 
     return model, losses
 
