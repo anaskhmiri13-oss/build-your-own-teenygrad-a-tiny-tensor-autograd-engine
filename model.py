@@ -711,8 +711,23 @@ class Linear:
     def parameters(self):
         return [self.weight , self.bias ]
 
-# Step 52 - MLP (not yet solved)
-# TODO: implement
+# Step 52 - MLP
+class MLP:
+    """Two-layer MLP: Linear -> relu -> Linear."""
+    def __init__(self, in_features, hidden, out_features, seed=None):
+        self.l1=Linear(in_features,hidden, seed=seed)
+        self.l2=Linear(hidden,out_features,seed=seed)
+
+    def __call__(self, x):
+        if isinstance(x,Tensor)==False : 
+            x=tensor_from_data(x,requires_grad=False)
+        L1=self.l1(x)
+        r=Relu.apply(L1)
+        L2=self.l2(r)
+        return L2
+
+    def parameters(self):
+        return self.l1.parameters()+self.l2.parameters()
 
 # Step 53 - sgd_step (not yet solved)
 # TODO: implement
