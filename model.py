@@ -729,8 +729,12 @@ class MLP:
     def parameters(self):
         return self.l1.parameters()+self.l2.parameters()
 
-# Step 53 - sgd_step (not yet solved)
-# TODO: implement
+# Step 53 - sgd_step
+def sgd_step(parameters, learning_rate):
+    for p in parameters : 
+        if p.grad != None  : 
+            result = p.numpy() - p.grad.numpy()* learning_rate
+            p.data=LazyBuffer(result)
 
 # Step 54 - zero_grad (not yet solved)
 # TODO: implement
